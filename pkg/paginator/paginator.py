@@ -50,6 +50,11 @@ class Paginator:
     def paginate(self, select) -> list[Any]:
         """执行查询分页"""
 
+        # Flask-SQLAlchemy 3.x的paginate要求传入Select语句，
+        # 兼容旧版session.query()返回的Query对象（通过.statement转为Select）
+        if hasattr(select, "statement"):
+            select = select.statement
+
         pagination = self.db.paginate(select, page=self.current_page, per_page=self.page_size, error_out=False)
 
         self.total_record = pagination.total
