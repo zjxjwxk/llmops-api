@@ -16,7 +16,7 @@ from typing import Union
 
 import requests
 from injector import inject
-from langchain_community.document_loaders import UnstructuredExcelLoader, UnstructuredPDFLoader, \
+from langchain_community.document_loaders import UnstructuredExcelLoader, PyPDFLoader, \
     UnstructuredMarkdownLoader, UnstructuredHTMLLoader, UnstructuredCSVLoader, UnstructuredPowerPointLoader, \
     UnstructuredXMLLoader, UnstructuredFileLoader, TextLoader, UnstructuredWordDocumentLoader
 from langchain_core.documents import Document
@@ -87,7 +87,9 @@ class FileExtractor:
         if file_extension in [".md", ".markdown"]:
             loader = UnstructuredMarkdownLoader(file_path)
         elif file_extension == ".pdf":
-            loader = UnstructuredPDFLoader(file_path)
+            # 使用PyPDFLoader而非UnstructuredPDFLoader，避免引入依赖torch>=2.10的
+            # unstructured-inference（与项目固定的torch==2.2.2冲突）
+            loader = PyPDFLoader(file_path)
         elif file_extension in [".doc", ".docx"]:
             loader = UnstructuredWordDocumentLoader(file_path)
         elif file_extension in [".xlsx", ".xls"]:

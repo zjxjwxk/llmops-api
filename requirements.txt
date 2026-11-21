@@ -27,8 +27,11 @@ marshmallow==3.26.2
 numpy==1.26.4
 oci==2.182.0
 openai==3.46.0
+pdfminer.six==20260107
+pi-heif==1.4.0
 psycopg[binary]==3.3.9
 pydantic==2.14.3
+pypdf==7.1.1
 PyJWT==2.15.1
 pytest==9.0.3
 python-dotenv==1.2.4
@@ -39,6 +42,9 @@ tiktoken==0.13.0
 torch==2.2.2
 transformers==4.47.1
 typing_extensions==4.16.0
+# NOTE: unstructured also needs the spaCy model en_core_web_sm==3.8.0 (not on PyPI).
+# Install it once with: python -m spacy download en_core_web_sm
+unstructured[docx,doc,pptx,ppt,xlsx,csv,md]==0.27.37
 weaviate_client==4.21.0
 Werkzeug==3.1.9
 WTForms==3.2.1
