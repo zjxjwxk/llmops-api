@@ -55,7 +55,10 @@ class EmbeddingsService:
                 model_name="Alibaba-NLP/gte-multilingual-base",
                 cache_folder=os.path.join(os.getcwd(), "internal", "core", "embeddings"),
                 model_kwargs={
-                    "trust_remote_code": True
+                    "trust_remote_code": True,
+                    # 主分支模型类型为gte，需要transformers>=5.18.0原生支持；
+                    # 当前项目固定transformers<5，故使用兼容旧版的自定义代码revision
+                    "revision": "9bbca17",
                 },
             )
         return self._embeddings
