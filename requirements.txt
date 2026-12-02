@@ -38,6 +38,7 @@ python-dotenv==1.2.4
 PyYAML==6.0.3
 redis==8.1.0
 Requests==2.34.2
+sentence-transformers==3.4.1
 tiktoken==0.13.0
 torch==2.2.2
 transformers==4.47.1
