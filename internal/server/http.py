@@ -14,7 +14,7 @@ from flask_login import LoginManager
 from flask_migrate import Migrate
 
 from config import Config
-from internal.exception import CustomException
+from internal.exception import CustomException, UnauthorizedException
 from internal.extension import logging_extension, redis_extension, celery_extension
 from internal.middleware import Middleware
 from internal.router import Router
@@ -52,6 +52,12 @@ class Http(Flask):
         celery_extension.init_app(self)
         logging_extension.init_app(self)
         login_manager.init_app(self)
+
+        # 注册未授权处理器：@login_required鉴权失败时抛出业务异常，
+        # 保证返回统一的JSON响应格式（code=unauthorized），而非HTML格式的HTTP 401
+        @login_manager.unauthorized_handler
+        def handle_unauthorized():
+            raise UnauthorizedException("请登录后重试")
 
         # 5. 解决前后端跨域问题
         CORS(self, resources={
