@@ -16,6 +16,7 @@ from flask_migrate import Migrate
 from config import Config
 from internal.exception import CustomException, UnauthorizedException
 from internal.extension import logging_extension, redis_extension, celery_extension
+from internal.extension.database_extension import ensure_database_exists, ensure_extensions
 from internal.middleware import Middleware
 from internal.router import Router
 from pkg.response import json, Response, HttpCode
@@ -45,12 +46,18 @@ class Http(Flask):
         # 3. 注册异常处理器
         self.register_error_handler(Exception, self._error_handler)
 
-        # 4. 初始化Flask扩展
+        # 4. 初始化日志扩展（放到最前，确保后续初始化步骤的日志可输出）
+        logging_extension.init_app(self)
+
+        # 5. 检查数据库及必需扩展是否存在，若不存在则自动创建/安装
+        ensure_database_exists(self.config["SQLALCHEMY_DATABASE_URI"])
+        ensure_extensions(self.config["SQLALCHEMY_DATABASE_URI"])
+
+        # 6. 初始化Flask扩展
         db.init_app(self)
         migrate.init_app(self, db, directory="internal/migration")
         redis_extension.init_app(self)
         celery_extension.init_app(self)
-        logging_extension.init_app(self)
         login_manager.init_app(self)
 
         # 注册未授权处理器：@login_required鉴权失败时抛出业务异常，
@@ -59,7 +66,7 @@ class Http(Flask):
         def handle_unauthorized():
             raise UnauthorizedException("请登录后重试")
 
-        # 5. 解决前后端跨域问题
+        # 7. 解决前后端跨域问题
         CORS(self, resources={
             r"/*": {
                 "origins": [
@@ -71,10 +78,10 @@ class Http(Flask):
             }
         })
 
-        # 6. 注册请求加载器
+        # 8. 注册请求加载器
         login_manager.request_loader(middleware.request_loader)
 
-        # 7. 注册应用路由
+        # 9. 注册应用路由
         router.register_router(self)
 
     def _error_handler(self, error: Exception):
