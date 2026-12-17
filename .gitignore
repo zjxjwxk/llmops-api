@@ -8,5 +8,5 @@ internal/migration
 demo
 storage
 
-# Embeddings models
-internal/core/embeddings/models--*
+# Embeddings models（指向全局HF缓存的符号链接或本地缓存目录）
+internal/core/embeddings
