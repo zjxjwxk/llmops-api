@@ -34,7 +34,7 @@ Create the environment file `.env` on the project root path referring to `.env.e
 ### Run Database
 
 We use PostgreSQL as the database; you can choose other databases like MySQL as you need.
-Run PostgreSQL via docker by the script `scripts/postgres-dev-docker-run.sh` (change the `POSTGRES_USER` and
+Run PostgreSQL via docker by the script `scripts/postgres-docker-run.sh` (change the `POSTGRES_USER` and
 `POSTGRES_PASSWORD` in the script as you need).
 
 Before running the script, create the docker volume `postgres` used to persist the database data:
@@ -46,7 +46,7 @@ docker volume create postgres
 Then run the script:
 
 ```bash
-sh scripts/postgres-dev-docker-run.sh
+sh scripts/postgres-docker-run.sh
 ```
 
 ### Run Redis
