@@ -35,7 +35,15 @@ Create the environment file `.env` on the project root path referring to `.env.e
 
 We use PostgreSQL as the database; you can choose other databases like MySQL as you need.
 Run PostgreSQL via docker by the script `scripts/postgres-dev-docker-run.sh` (change the `POSTGRES_USER` and
-`POSTGRES_PASSWORD` in the script as you need):
+`POSTGRES_PASSWORD` in the script as you need).
+
+Before running the script, create the docker volume `postgres` used to persist the database data:
+
+```bash
+docker volume create postgres
+```
+
+Then run the script:
 
 ```bash
 sh scripts/postgres-dev-docker-run.sh
@@ -51,20 +59,32 @@ sh scripts/redis-docker-run.sh
 
 ### Run Weaviate
 
-We use Weaviate as the vector store. Run Weaviate via docker by the script `scripts/postgres-dev-docker-run.sh`:
+We use Weaviate as the vector store. Run Weaviate via docker by the script `scripts/weaviate-docker-run.sh`.
+
+Before running the script, create the docker volume `weaviate` used to persist the vector data:
 
 ```bash
-sh scripts/postgres-dev-docker-run.sh
+docker volume create weaviate
 ```
 
-### Object Store
+Then run the script:
+
+```bash
+sh scripts/weaviate-docker-run.sh
+```
+
+### Run Object Store
 
 We use OCI (Oracle Cloud Infrastructure) Object Storage Buckets as the object storage service, which has an always free tier. Create your
 config and key file under the path `~/.oci` (see [How to Generate an API Signing Key](https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm#two)).
 
 ### Create Database & Tables
 
-Create a database named 'llmops' and create tables with [Flask-Migrate](https://flask-migrate.readthedocs.io/en/latest/).
+The 'llmops' database is created **automatically** when the Flask app starts (or when any `flask db` command
+runs): the app connects to the `postgres` maintenance database and creates 'llmops' if it does not exist.
+Required PostgreSQL extensions (e.g. `uuid-ossp`) are also installed automatically (needs superuser privileges).
+
+Then create tables with [Flask-Migrate](https://flask-migrate.readthedocs.io/en/latest/):
 
 1. Init Flask DB:
 
